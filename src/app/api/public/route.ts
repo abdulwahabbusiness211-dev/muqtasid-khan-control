@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";
+export const dynamic="force-dynamic";
+export async function GET(){try{const names=["site_profile","projects","artifacts","achievements","experiences","skills","social_links"];const data:any={};for(const n of names){const order=n==="site_profile"?"updated_at DESC":"sort_order ASC NULLS LAST";const q=await db.query(`SELECT * FROM ${n} ${n==="site_profile"?"":"WHERE published=true"} ORDER BY ${order}`);data[n]=n==="site_profile"?(q.rows[0]||null):q.rows;}return NextResponse.json(data,{headers:{"Cache-Control":"no-store"}});}catch{return NextResponse.json({error:"Portfolio data unavailable."},{status:500});}}
